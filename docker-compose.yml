@@ -1,0 +1,80 @@
+# This is the master blueprint for running the entire application with Docker.
+
+services:
+  # --- Service 1: The Backend API ---
+  backend:
+    # Tells Docker to build this container using the instructions in the 'backend/Dockerfile'.
+    build: ./backend
+    container_name: video_search_backend
+    
+    # This connects our local folders to folders inside the container.
+    # This is crucial for development, as code changes are reflected instantly.
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data
+      
+    # This connects port 8000 on our computer to port 8000 inside the container.
+    ports:
+      - "8000:8000"
+      
+    # =======================================================================
+    # THIS IS THE NEW SECTION YOU ARE ADDING
+    # It sets an environment variable named 'DB_HOST' *only* inside this container.
+    # When our Python code runs inside this container, os.getenv("DB_HOST") will find 'db'.
+    environment:
+      - DB_HOST=db
+    # =======================================================================
+      
+    # This tells our backend to wait until the 'db' service is healthy before starting.
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # --- Service 2: The Database ---
+  db:
+    # Uses a pre-built image from Docker Hub that includes PostgreSQL 15 and pg_vector.
+    image: pgvector/pgvector:pg15
+    container_name: video_search_db
+    
+    # Sets up the database with our required user, password, and database name.
+    # These MUST match what's in your Python scripts.
+    environment:
+      - POSTGRES_DB=video_search_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=admin
+      
+    # This saves the database's data to your computer, so it persists even if you stop the containers.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      
+    # This is optional but useful: connects the database port so you can use pgAdmin to look inside.
+    ports:
+      - "5432:5432"
+      
+    # This is a "health check" that Docker uses to see if the database is ready.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d video_search_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- Service 3: The Frontend ---
+  frontend:
+    # Uses a tiny, official web server image.
+    image: nginx:alpine
+    container_name: video_search_frontend
+    
+    # Puts our HTML, CSS, and JS files into the web server's public folder.
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+      
+    # Connects port 8080 on our computer to port 80 (the default web port) inside the container.
+    
+      
+    # The frontend should wait for the backend to be ready before it starts.
+    depends_on:
+      - backend
+
+# This section officially creates the special storage volume for our database data.
+volumes:
+  postgres_data:

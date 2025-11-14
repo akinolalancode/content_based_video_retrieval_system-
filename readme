@@ -1,0 +1,92 @@
+# V-SCOPE: A Multi-Modal Video Search Engine
+
+This project is a powerful, content-based video retrieval system designed by **AKINOLA, Lanre Olusegun**. It allows you to search a collection of videos using natural language descriptions, specific objects, spoken words, or even a query image.
+
+The entire application is containerized using Docker, which means you can get it running with just a few simple commands.
+
+---
+
+## Features
+
+-   **Semantic Search:** Find scenes that visually match a text description (e.g., "a person walking outside").
+-   **Image Search:** Upload an image to find visually similar scenes.
+-   **Object Search:** Find scenes that contain a specific object (e.g., "car", "laptop").
+-   **Spoken Word Search:** Find scenes where a specific word or phrase was spoken.
+-   **Visible Text (OCR) Search:** Find scenes where specific text was visible on screen.
+-   **Direct Scene Playback:** Click on any search result to instantly play the exact video scene.
+
+---
+
+## Technology Stack
+
+-   **Backend:** Python, FastAPI
+-   **Database:** PostgreSQL with the `pg_vector` extension
+-   **AI/ML Models:** CLIP, DETR, Whisper, EasyOCR (via PyTorch/Transformers)
+-   **Frontend:** HTML, CSS, JavaScript
+-   **Containerization:** Docker, Docker Compose
+
+---
+
+## Prerequisites
+
+Before you begin, you only need to have one piece of software installed and running on your system:
+
+-   **Docker Desktop:** [Download it here](https://www.docker.com/products/docker-desktop/)
+
+After installing, please open the Docker Desktop application and wait for it to start up completely (the whale icon in your system tray should be steady).
+
+---
+
+## How to Run the Project
+
+Follow these 5 simple steps to get the entire application running.
+
+### Step 1: Get the Project Folder
+
+-   If you received a `.zip` file, unzip it. You should have a folder named `video_search_project`.
+
+### Step 2: Open a Terminal
+
+-   Open your command line tool (PowerShell, Command Prompt, or Terminal on Mac/Linux).
+-   Navigate into the project folder. Example command:
+    ```bash
+    cd path/to/your/video_search_project
+    ```
+
+### Step 3: Start the Application
+
+-   In the terminal, run this single command. It will automatically build and start the database, backend, and frontend.
+-   *This will take several minutes the first time, as it needs to download and install everything.*
+
+    ```bash
+    docker-compose up --build
+    ```
+-   Wait for the terminal to show logs from the `db`, `backend`, and `frontend` services. Keep this terminal running.
+
+### Step 4: Load the Video Data
+
+-   The first time you run the project, the database is empty. You need to load the data.
+-   Open a **NEW, SEPARATE terminal window.**
+-   In the new terminal, run the following two commands, one after the other.
+
+    1.  First, to create the database table:
+        ```bash
+        docker exec -it video_search_backend python create_database.py
+        ```
+
+    2.  Second, to load all the video scenes into the database:
+        ```bash
+        docker exec -it video_search_backend python ingest_data.py
+        ```
+-   Wait for the second command to finish inserting all the scenes.
+
+### Step 5: Use the Search Engine!
+
+-   Congratulations, the setup is complete!
+-   Open your web browser (like Chrome or Firefox).
+-   Go to this address:
+    ```
+    http://localhost:8080
+    ```
+
+You should now see and be able to use the Video Search Engine.

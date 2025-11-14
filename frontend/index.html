@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Search Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔍 Video Search Engine Designed by: AKINOLA</h1>
+        <p>Search through videos using text, objects, spoken words, or an image.</p>
+
+        <div class="search-container">
+            <!-- Main Search Area -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Type your search here...">
+                <select id="searchType">
+                    <option value="text">Semantic Text</option>
+                    <option value="object">Object</option>
+                    <option value="spoken_text">Spoken Word</option>
+                    <option value="visible_text">Visible (OCR) Text</option>
+                </select>
+                <button id="searchButton">Search</button>
+            </div>
+
+            <div class="separator">OR</div>
+
+            <!-- Image Upload Area -->
+            <div class="upload-box">
+                <input type="file" id="imageUploadInput" accept="image/*" style="display: none;">
+                <button id="imageUploadButton">📸 Upload Image to Search</button>
+                <span id="fileName">No file chosen</span>
+            </div>
+        </div>
+
+        <div id="statusIndicator" class="hidden"></div>
+        <div id="resultsContainer"></div>
+    </div>
+
+    <!-- Modal for Video Playback -->
+    <div id="videoModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <video id="videoPlayer" controls></video>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
